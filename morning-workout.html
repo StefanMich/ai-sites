@@ -1896,7 +1896,7 @@
           el.phasePill.className = "phase-pill done";
           el.exerciseTitle.textContent = "Dagens pas er gennemført";
           el.exerciseSub.textContent = "Skånsom basisstyrke uden redskaber";
-          el.ringProgress.className = "ring-progress done";
+          el.ringProgress.setAttribute("class", "ring-progress done");
           el.ringProgress.style.strokeDashoffset = "0";
           el.halfwayMark.style.display = "none";
           el.timeMain.textContent = "0:00";
@@ -1924,7 +1924,7 @@
           el.phasePill.className = "phase-pill prep";
           el.exerciseTitle.textContent = EXERCISES[0].name;
           el.exerciseSub.textContent = "Læg dig på plads – timeren starter om få sekunder";
-          el.ringProgress.className = "ring-progress prep";
+          el.ringProgress.setAttribute("class", "ring-progress prep");
           el.halfwayMark.style.display = "none";
           el.timeMain.textContent = String(Math.ceil(remaining));
           el.timeLabel.textContent = status === "paused" ? "Sat på pause" : "Nedtælling";
@@ -1948,7 +1948,7 @@
           el.phasePill.className = "phase-pill rest";
           el.exerciseTitle.textContent = `Næste: ${nextEx.name}`;
           el.exerciseSub.textContent = nextEx.short;
-          el.ringProgress.className = "ring-progress rest";
+          el.ringProgress.setAttribute("class", "ring-progress rest");
           el.halfwayMark.style.display = "none";
           el.timeMain.textContent = String(Math.ceil(remaining));
           el.timeLabel.textContent = status === "paused" ? "Pause (afbrudt)" : "Klargøringspause";
@@ -1978,7 +1978,7 @@
             ? `${activeEx.short} • skift Y → T → W`
             : `${activeEx.short}${exerciseHas30sSwitch(activeEx) ? " • 30 sek. pr. side" : ""}`;
 
-        el.ringProgress.className = "ring-progress";
+        el.ringProgress.setAttribute("class", "ring-progress");
         el.halfwayMark.style.display = exerciseHas30sSwitch(activeEx) ? "block" : "none";
         el.timeMain.textContent = formatTime(remaining);
         el.timeLabel.textContent = status === "idle"
