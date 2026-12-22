@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>5-minutters morgentimer for løbere</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #171f27;
+      --surface-2: #1f2a35;
+      --border: #2a3744;
+      --text: #e9eef3;
+      --muted: #93a3b3;
+      --accent: #4fb3a9;
+      --accent-soft: rgba(79, 179, 169, 0.16);
+      --accent-2: #7cc4fa;
+      --amber: #e6a94f;
+      --amber-soft: rgba(230, 169, 79, 0.16);
+      --rose: #e07a7a;
+      --rose-soft: rgba(224, 122, 122, 0.18);
+      --ok: #5bc27f;
+      --ring-track: #263340;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #edf1f5;
+      --border: #d5dde5;
+      --text: #18222c;
+      --muted: #5a6b7c;
+      --accent: #1d8a7e;
+      --accent-soft: rgba(29, 138, 126, 0.12);
+      --accent-2: #2478b5;
+      --amber: #c77d17;
+      --amber-soft: rgba(199, 125, 23, 0.14);
+      --rose: #c74b4b;
+      --rose-soft: rgba(199, 75, 75, 0.13);
+      --ok: #26894b;
+      --ring-track: #dde4eb;
+      --shadow: 0 10px 28px rgba(24, 34, 44, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.streak {
+      color: var(--amber);
+      border-color: rgba(230, 169, 79, 0.35);
+      background: var(--amber-soft);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:hover {
+      background: var(--surface-2);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.icon-btn {
+      padding: 8px 10px;
+      min-width: 38px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0b1918;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    [data-theme="light"] button.primary {
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.07);
+      background: var(--accent);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: var(--border);
+    }
+
+    button.active-toggle {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warn {
+      border-color: var(--amber);
+    }
+
+    /* Main card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Session progress bar */
+    .overview-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .overview-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .segments-track {
+      display: flex;
+      gap: 4px;
+      height: 7px;
+      width: 100%;
+    }
+
+    .seg {
+      position: relative;
+      background: var(--ring-track);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .seg-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .seg.rest .seg-fill {
+      background: var(--amber);
+    }
+
+    /* Stage */
+    .stage-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .phase-pill.rest {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .phase-pill.prep {
+      background: var(--surface-2);
+      color: var(--accent-2);
+    }
+
+    .phase-pill.done {
+      background: rgba(91, 194, 127, 0.16);
+      color: var(--ok);
+    }
+
+    .exercise-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .exercise-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+
+    /* Side / YTW indicator strip */
+    .indicator-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .side-badge {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 750;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .side-badge.left {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .side-badge.right {
+      border-color: var(--accent-2);
+      background: rgba(124, 196, 250, 0.15);
+      color: var(--accent-2);
+    }
+
+    @keyframes pulseBadge {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse-once {
+      animation: pulseBadge 0.48s ease;
+    }
+
+    .ytw-pills {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ytw-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      background: var(--surface-2);
+      transition: all 0.2s ease;
+    }
+
+    .ytw-pill.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #0b1918;
+      transform: scale(1.12);
+    }
+
+    [data-theme="light"] .ytw-pill.active {
+      color: #fff;
+    }
+
+    /* Circular SVG timer */
+    .timer-wrap {
+      position: relative;
+      width: min(290px, 78vw);
+      height: min(290px, 78vw);
+      margin: 4px auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .timer-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 14;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke 0.2s ease;
+    }
+
+    .ring-progress.rest {
+      stroke: var(--amber);
+    }
+
+    .ring-progress.prep {
+      stroke: var(--accent-2);
+    }
+
+    .ring-progress.done {
+      stroke: var(--ok);
+    }
+
+    .halfway-mark {
+      stroke: var(--text);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      opacity: 0.45;
+    }
+
+    .timer-center {
+      position: absolute;
+      inset: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .time-main {
+      font-size: clamp(3rem, 11vw, 4.1rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-preview-inline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(230, 169, 79, 0.35);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Tempo pacer */
+    .tempo-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 4px 0 14px;
+    }
+
+    .tempo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .tempo-phase {
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tempo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .tempo-dot.down { background: var(--accent-2); }
+    .tempo-dot.hold { background: var(--amber); }
+    .tempo-dot.up   { background: var(--accent); }
+
+    .tempo-rep {
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tempo-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+
+    .tempo-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .tempo-fill.down { background: var(--accent-2); }
+    .tempo-fill.hold { background: var(--amber); }
+    .tempo-fill.up   { background: var(--accent); }
+
+    .tempo-cue-sec {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .controls .main-btn {
+      padding: 12px 18px;
+      font-size: 1rem;
+      border-radius: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .controls .main-btn {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+    }
+
+    /* Completion banner */
+    .done-panel {
+      display: none;
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(91, 194, 127, 0.1);
+      border: 1px solid rgba(91, 194, 127, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .done-panel.show {
+      display: block;
+    }
+
+    .done-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: var(--ok);
+    }
+
+    .done-panel p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .done-stats {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    /* Exercise Detail Card */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 580px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-stage {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 2 / 1;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-body {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .tab-body small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* SVG Exercise styling */
+    .ex-ground { stroke: var(--border); stroke-width: 2.5; stroke-linecap: round; }
+    .ex-body { stroke: var(--text); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .ex-body-thin { stroke: var(--text); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .ex-head { fill: var(--text); }
+    .ex-muscle { fill: var(--rose); opacity: 0.82; }
+    .ex-mat { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .ytw-group { stroke: var(--muted); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.25; transition: opacity 0.2s ease, stroke 0.2s ease; }
+    .ytw-group.active { stroke: var(--accent); opacity: 1; stroke-width: 5.5; }
+
+    /* Program List */
+    .program-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .program-header h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ex-item {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+    }
+
+    .ex-item:hover {
+      border-color: var(--border);
+    }
+
+    .ex-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .ex-item.completed .ex-num {
+      background: var(--ok);
+      color: #0c1f13;
+      border-color: transparent;
+    }
+
+    .ex-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ex-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .ex-name {
+      font-size: 0.9rem;
+      font-weight: 650;
+      display: block;
+    }
+
+    .ex-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .ex-dur {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Settings Drawer */
+    .settings-panel {
+      display: none;
+      margin-top: 2px;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .setting-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1918;
+      font-weight: 700;
+    }
+
+    [data-theme="light"] .chip.selected {
+      color: #fff;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hint-keys {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>5-minutters morgentimer for løbere</h1>
+        <div class="brand-meta">
+          <span id="headerTotalBadge" class="badge">5:20 total • 5s pause</span>
+          <span id="streakBadge" class="badge streak">Streak: 0 dage</span>
+          <span id="wakeBadge" class="badge" style="display:none;">Skærm vågen</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="testSoundBtn" type="button" title="Afspil testlyd og oplås lydsystem">Test lyd</button>
+        <button id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel">Indstillinger</button>
+        <button id="themeBtn" type="button" class="icon-btn" title="Skift lyst/mørkt tema" aria-label="Skift tema">☀</button>
+      </div>
+    </header>
+
+    <!-- Indstillinger -->
+    <section id="settingsPanel" class="card settings-panel" aria-label="Indstillinger">
+      <div class="program-header" style="margin-bottom:4px;">
+        <h2>Indstillinger</h2>
+        <span class="setting-desc">Gemmes automatisk lokalt i browseren</span>
+      </div>
+      <div class="settings-grid">
+        <div class="setting-row">
+          <span class="setting-label">Pause mellem øvelser</span>
+          <span class="setting-desc">Standard er 5s (5:20 samlet tid)</span>
+          <div class="chip-group" data-setting="pauseSec">
+            <button type="button" class="chip" data-val="0">0s</button>
+            <button type="button" class="chip" data-val="3">3s</button>
+            <button type="button" class="chip" data-val="5">5s</button>
+            <button type="button" class="chip" data-val="10">10s</button>
+            <button type="button" class="chip" data-val="15">15s</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Start-nedtælling</span>
+          <span class="setting-desc">Klargøring før øvelse 1</span>
+          <div class="chip-group" data-setting="prepSec">
+            <button type="button" class="chip" data-val="0">0s</button>
+            <button type="button" class="chip" data-val="3">3s</button>
+            <button type="button" class="chip" data-val="5">5s</button>
+            <button type="button" class="chip" data-val="10">10s</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Skifte-tilstand (Sidelæns udfald)</span>
+          <span class="setting-desc">Vælg side-skift på øvelse 5</span>
+          <div class="chip-group" data-setting="lungeMode">
+            <button type="button" class="chip" data-val="30s">30s / side</button>
+            <button type="button" class="chip" data-val="alt">Skift hver gent.</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="switch-row">
+            <div>
+              <div class="setting-label">Lydsignaler</div>
+              <div class="setting-desc">3-2-1 pip, side-skift &amp; afslutning</div>
+            </div>
+            <button type="button" id="toggleSoundBtn" class="chip">Til</button>
+          </div>
+          <div class="switch-row" style="margin-top:6px;">
+            <div>
+              <div class="setting-label">Dansk stemmeguide</div>
+              <div class="setting-desc">Oplæser øvelse, skift &amp; Y/T/W</div>
+            </div>
+            <button type="button" id="toggleSpeechBtn" class="chip">Fra</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hovedtimer -->
+    <section class="card" aria-label="Timer">
+      <div class="overview-bar">
+        <div class="overview-labels">
+          <span id="overviewStepLabel">Klar til start • 5 øvelser</span>
+          <span id="overviewTimeLabel">0:00 / 5:20</span>
+        </div>
+        <div id="segmentsTrack" class="segments-track" aria-hidden="true"></div>
+      </div>
+
+      <div id="donePanel" class="done-panel" role="status">
+        <h2>Godt klaret – dagens pas er i hus!</h2>
+        <p id="doneSummary">Alle 5 løbe-komplementære øvelser gennemført.</p>
+        <div class="done-stats">
+          <span id="doneDurationBadge" class="badge">5:20</span>
+          <span id="doneStreakBadge" class="badge streak">Streak: 1 dag</span>
+          <span id="doneTotalRunsBadge" class="badge">1 pas logget</span>
+        </div>
+        <button type="button" id="restartDoneBtn" class="primary">Kør igen</button>
+      </div>
+
+      <div class="stage-header">
+        <span id="phasePill" class="phase-pill">Øvelse 1 af 5</span>
+        <h2 id="exerciseTitle" class="exercise-title">Et-bens bækkenløft</h2>
+        <p id="exerciseSub" class="exercise-sub">Balder &amp; baglår • 30 sek. pr. side</p>
+      </div>
+
+      <div id="indicatorRow" class="indicator-row"></div>
+
+      <div class="timer-wrap">
+        <svg class="timer-svg" viewBox="0 0 280 280" aria-hidden="true">
+          <circle class="ring-track" cx="140" cy="140" r="122"></circle>
+          <circle id="ringProgress" class="ring-progress" cx="140" cy="140" r="122" transform="rotate(-90 140 140)"></circle>
+          <line id="halfwayMark" class="halfway-mark" x1="140" y1="251" x2="140" y2="273" style="display:none;"></line>
+        </svg>
+        <div class="timer-center">
+          <div id="timeMain" class="time-main">1:00</div>
+          <div id="timeLabel" class="time-label">Klar • tryk Start</div>
+          <div id="nextPreviewInline" class="next-preview-inline" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="tempo-box">
+        <div class="tempo-top">
+          <span class="tempo-phase">
+            <span id="tempoDot" class="tempo-dot"></span>
+            <span id="tempoText">Tempo-guide: 1s op • 2s hold • 2s ned</span>
+          </span>
+          <span id="tempoRep" class="tempo-rep">Gent. 1 / 6 (venstre)</span>
+        </div>
+        <div class="tempo-track">
+          <div id="tempoFill" class="tempo-fill"></div>
+        </div>
+        <div class="tempo-cue-sec">
+          <span id="tempoSubLeft">Tryk Start for live pacer</span>
+          <span id="tempoSubRight">5 sek. / gentagelse</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" type="button" class="ghost" title="Forrige øvelse (←)">← Forrige</button>
+        <button id="startPauseBtn" type="button" class="primary main-btn">Start</button>
+        <button id="nextBtn" type="button" class="ghost" title="Næste øvelse (→)">Næste →</button>
+        <button id="resetBtn" type="button" class="ghost" title="Nulstil (R)">Nulstil</button>
+      </div>
+      <div class="hint-keys">Genveje: <kbd>Mellemrum</kbd> start/pause • <kbd>←</kbd>/<kbd>→</kbd> skift øvelse • <kbd>R</kbd> nulstil</div>
+    </section>
+
+    <!-- Øvelseskort -->
+    <section class="card" aria-label="Øvelsesguide">
+      <div class="detail-grid">
+        <div id="svgStage" class="svg-stage" aria-label="Illustration af aktuel øvelse"></div>
+        <div>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="teknik" role="tab" aria-selected="true">Teknik</button>
+            <button type="button" class="tab-btn" data-tab="lettere" role="tab" aria-selected="false">Lettere</button>
+            <button type="button" class="tab-btn" data-tab="svaerere" role="tab" aria-selected="false">Sværere</button>
+          </div>
+          <p id="tabBody" class="tab-body"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Programoversigt -->
+    <section class="card" aria-label="Programoversigt">
+      <div class="program-header">
+        <h2>Programoversigt (uden redskaber)</h2>
+        <span id="programBadge" class="badge">5:20 total (5 × 60s + 4 × 5s pause)</span>
+      </div>
+      <div id="exList" class="ex-list"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* -------------------- Konstante data & øvelser -------------------- */
+      const PREFS_KEY = "morgentimer_runner_v3_prefs";
+      const LOG_KEY = "morgentimer_runner_v2_log";
+
+      const DEFAULT_PREFS = {
+        pauseSec: 5,
+        prepSec: 3,
+        lungeMode: "30s", // "30s" | "alt"
+        soundEnabled: true,
+        speechEnabled: false,
+        theme: "dark"
+      };
+
+      const SVGS = {
+        bridge: `
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <line class="ex-ground" x1="16" y1="92" x2="204" y2="92"/>
+            <ellipse class="ex-muscle" cx="114" cy="64" rx="14" ry="8"/>
+            <circle class="ex-head" cx="42" cy="80" r="8"/>
+            <path class="ex-body" d="M52 84 L114 62 L144 54 L156 90"/>
+            <path class="ex-body-thin" d="M114 62 L152 18"/>
+            <path class="ex-body-thin" d="M58 84 L96 90"/>
+          </svg>`,
+        sideplank: `
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <line class="ex-ground" x1="16" y1="92" x2="204" y2="92"/>
+            <ellipse class="ex-muscle" cx="112" cy="70" rx="22" ry="6" transform="rotate(10 112 70)"/>
+            <circle class="ex-head" cx="44" cy="54" r="8"/>
+            <path class="ex-body" d="M54 58 L178 86"/>
+            <path class="ex-body-thin" d="M62 60 L62 90 L80 90"/>
+            <path class="ex-body-thin" d="M62 60 L54 34"/>
+          </svg>`,
+        ytw: `
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" data-ytw-svg="true">
+            <rect class="ex-mat" x="48" y="6" width="124" height="98" rx="10"/>
+            <ellipse class="ex-muscle" cx="110" cy="40" rx="16" ry="9"/>
+            <circle class="ex-head" cx="110" cy="22" r="7.5"/>
+            <path class="ex-body" d="M110 31 L110 68"/>
+            <path class="ex-body-thin" d="M104 68 L98 96 M116 68 L122 96"/>
+            <g class="ytw-group" data-letter="Y">
+              <path d="M96 36 L68 15 M124 36 L152 15"/>
+            </g>
+            <g class="ytw-group" data-letter="T">
+              <path d="M96 38 L58 38 M124 38 L162 38"/>
+            </g>
+            <g class="ytw-group" data-letter="W">
+              <path d="M96 38 L78 52 L68 34 M124 38 L142 52 L152 34"/>
+            </g>
+            <text x="61" y="16" font-size="9" font-weight="700" fill="currentColor" opacity="0.55">Y</text>
+            <text x="48" y="41" font-size="9" font-weight="700" fill="currentColor" opacity="0.55">T</text>
+            <text x="58" y="57" font-size="9" font-weight="700" fill="currentColor" opacity="0.55">W</text>
+          </svg>`,
+        pushup: `
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <line class="ex-ground" x1="16" y1="92" x2="204" y2="92"/>
+            <ellipse class="ex-muscle" cx="146" cy="58" rx="14" ry="8" transform="rotate(-18 146 58)"/>
+            <circle class="ex-head" cx="176" cy="44" r="8"/>
+            <path class="ex-body" d="M44 88 L158 50"/>
+            <path class="ex-body-thin" d="M154 52 L144 70 L156 90"/>
+            <path class="ex-body-thin" d="M44 88 L42 78"/>
+          </svg>`,
+        lunge: `
+          <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">
+            <line class="ex-ground" x1="16" y1="92" x2="204" y2="92"/>
+            <ellipse class="ex-muscle" cx="118" cy="64" rx="18" ry="6" transform="rotate(24 118 64)"/>
+            <ellipse class="ex-muscle" cx="84" cy="58" rx="10" ry="7"/>
+            <circle class="ex-head" cx="106" cy="20" r="8"/>
+            <path class="ex-body" d="M106 30 L106 50"/>
+            <path class="ex-body-thin" d="M106 36 L82 48 M106 36 L130 48"/>
+            <path class="ex-body" d="M106 50 L72 68 L68 90"/>
+            <path class="ex-body" d="M106 50 L166 90"/>
+          </svg>`
+      };
+
+      const EXERCISES = [
+        {
+          id: "bridge",
+          name: "Et-bens bækkenløft",
+          short: "Balder & baglår",
+          duration: 60,
+          halfwaySwitch: true,
+          svgKey: "bridge",
+          tempoSummary: "1s op • 2s hold • 2s ned",
+          repSec: 5,
+          phases: [
+            { label: "Pres hoften op", sec: 1, kind: "up" },
+            { label: "Hold & klem balde", sec: 2, kind: "hold" },
+            { label: "Sænk langsomt ned", sec: 2, kind: "down" }
+          ],
+          tabs: {
+            teknik: "Læg dig på ryggen med det ene ben bøjet og foden solidt i gulvet, og stræk det andet ben skråt op. Pres gennem hælen, løft hoften til en lige linje fra knæ til skulder uden at svaje i lænden, og sænk kontrolleret.",
+            lettere: "Behold begge fødder i gulvet (almindeligt bækkenløft), og fokuser på at spænde balderne i 2 sekunder øverst.",
+            svaerere: "Flyt standfoden en håndsbredde længere væk fra bagdelen for mere baglår, eller hold armene krydset over brystet."
+          }
+        },
+        {
+          id: "sideplank",
+          name: "Sideplanke",
+          short: "Skrå mave & sidehofte",
+          duration: 60,
+          halfwaySwitch: true,
+          isIsometric: true,
+          svgKey: "sideplank",
+          tempoSummary: "Rolig vejrtrækning • neutral linje",
+          repSec: 5,
+          phases: [
+            { label: "Rolig indånding – hold hoften høj", sec: 2.5, kind: "hold" },
+            { label: "Ånd ud – spænd mave & sidebalde", sec: 2.5, kind: "up" }
+          ],
+          tabs: {
+            teknik: "Placér albuen direkte under skulderen og hold kroppen i én lige linje både set forfra og ovenfra. Undgå at hoften falder ned eller roterer fremad. Skift side efter 30 sekunder.",
+            lettere: "Bøj knæene 90° bagud og støt fra ydersiden af det nederste knæ i stedet for fødderne.",
+            svaerere: "Løft det øverste ben 15–20 cm op mod loftet for ekstra arbejde til den stabiliserende sidebalde (gluteus medius)."
+          }
+        },
+        {
+          id: "ytw",
+          name: "Liggende Y-T-W",
+          short: "Øvre ryg & holdning (uden redskaber)",
+          duration: 60,
+          halfwaySwitch: false,
+          isYTW: true,
+          svgKey: "ytw",
+          tempoSummary: "Skift Y → T → W • 3s løft/hold • 2s ned",
+          repSec: 5,
+          phases: [
+            { label: "Løft & klem skulderblade", sec: 3, kind: "hold" },
+            { label: "Sænk roligt mod gulvet", sec: 2, kind: "down" }
+          ],
+          tabs: {
+            teknik: "Lig på maven med panden hvilende let mod gulvet/håndklæde og nakken lang. Skift mellem Y (armene skråt frem med tommelfingre op), T (lige ud til siden) og W (albuerne trukket ned mod ribbenene). Klem skulderbladene blidt sammen i 3 sekunder uden at løfte lænden.",
+            lettere: "Hold armene helt tættere på kroppen eller hvil let mellem gentagelserne i bunden, hvis øvre ryg syrer til.",
+            svaerere: "Lad være med at lægge hænderne helt ned i gulvet mellem Y, T og W, så musklerne er under konstant spænding alle 60 sekunder."
+          }
+        },
+        {
+          id: "pushup",
+          name: "Langsomme armstrækninger",
+          short: "Bryst, skulder, triceps & core",
+          duration: 60,
+          halfwaySwitch: false,
+          svgKey: "pushup",
+          tempoSummary: "3s ned • 1s bund • 2s op",
+          repSec: 6,
+          phases: [
+            { label: "Sænk langsomt ned", sec: 3, kind: "down" },
+            { label: "Kort pause i bunden", sec: 1, kind: "hold" },
+            { label: "Pres kontant op", sec: 2, kind: "up" }
+          ],
+          tabs: {
+            teknik: "Spænd balder og mave så hoften hverken hænger eller stritter. Lad albuerne pege ca. 45° skråt bagud, og brug fulde 3 sekunder på vejen ned. Stop med brystet lige over gulvet før du presser op.",
+            lettere: "Lav dem på knæ eller med hænderne på en stabil bordkant/vindueskarm, så du stadig kan holde 3 sekunders sænkning.",
+            svaerere: "Brug 4 sekunder på vejen ned, eller sæt fødderne på en lav forhøjning (fx nederste trappetrin) for mere skulderbelastning."
+          }
+        },
+        {
+          id: "lunge",
+          name: "Sidelæns udfald",
+          short: "Inderlår & sideværts hoftekontrol",
+          duration: 60,
+          isLunge: true,
+          halfwaySwitch: true, // overskrives dynamisk hvis lungeMode === "alt"
+          svgKey: "lunge",
+          tempoSummary: "3s ned • 1s stræk • 2s op",
+          repSec: 6,
+          phases: [
+            { label: "Sæt dig ud i hoften", sec: 3, kind: "down" },
+            { label: "Hold & mærk stræk i inderlår", sec: 1, kind: "hold" },
+            { label: "Skub tilbage til midten", sec: 2, kind: "up" }
+          ],
+          tabs: {
+            teknik: "Træd bredt ud til siden med begge fødder pegende fremad. Skyd hoften bagud over det bøjede ben, mens knæet sporer over midten af foden, og hold det modsatte ben helt strakt med foden i gulvet.",
+            lettere: "Gå ikke helt så dybt ned, eller hold let i en stolryg/dørkarm for ekstra balance i bunden.",
+            svaerere: "Bliv helt nede i en dyb sidelæns position og skift kontrolleret direkte fra side til side (cossack-flow) eller hold 2 sekunder i bunden."
+          }
+        }
+      ];
+
+      /* -------------------- Lokal lagring -------------------- */
+      function safeReadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return { ...fallback };
+          const parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === "object") ? parsed : { ...fallback };
+        } catch {
+          return { ...fallback };
+        }
+      }
+
+      function safeWriteJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          /* ignorer hvis lagring er blokeret */
+        }
+      }
+
+      function getLocalDateKey(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadPrefs() {
+        const stored = safeReadJSON(PREFS_KEY, DEFAULT_PREFS);
+        return {
+          pauseSec: [0, 3, 5, 10, 15].includes(stored.pauseSec) ? stored.pauseSec : DEFAULT_PREFS.pauseSec,
+          prepSec: [0, 3, 5, 10].includes(stored.prepSec) ? stored.prepSec : DEFAULT_PREFS.prepSec,
+          lungeMode: stored.lungeMode === "alt" ? "alt" : "30s",
+          soundEnabled: typeof stored.soundEnabled === "boolean" ? stored.soundEnabled : DEFAULT_PREFS.soundEnabled,
+          speechEnabled: typeof stored.speechEnabled === "boolean" ? stored.speechEnabled : DEFAULT_PREFS.speechEnabled,
+          theme: stored.theme === "light" ? "light" : "dark"
+        };
+      }
+
+      function loadLog() {
+        try {
+          const raw = localStorage.getItem(LOG_KEY);
+          if (!raw) return { dates: [] };
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return { dates: parsed };
+          if (parsed && Array.isArray(parsed.dates)) return { dates: parsed.dates };
+          return { dates: [] };
+        } catch {
+          return { dates: [] };
+        }
+      }
+
+      function saveLogDate() {
+        const log = loadLog();
+        const today = getLocalDateKey();
+        if (!log.dates.includes(today)) {
+          log.dates.push(today);
+          log.dates.sort();
+          safeWriteJSON(LOG_KEY, log);
+        }
+        return log;
+      }
+
+      function calcStreak(dates) {
+        if (!dates.length) return 0;
+        const set = new Set(dates);
+        const cur = new Date();
+        cur.setHours(12, 0, 0, 0);
+        const todayKey = getLocalDateKey(cur);
+        if (!set.has(todayKey)) {
+          cur.setDate(cur.getDate() - 1);
+          if (!set.has(getLocalDateKey(cur))) return 0;
+        }
+        let streak = 0;
+        while (set.has(getLocalDateKey(cur))) {
+          streak += 1;
+          cur.setDate(cur.getDate() - 1);
+        }
+        return streak;
+      }
+
+      /* -------------------- Robust dobbelt lydsystem -------------------- */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let wavCache = null;
+
+        const PATTERNS = {
+          tick:   [{ freq: 660, start: 0,    dur: 0.09, vol: 0.34, wave: "sine" }],
+          go:     [{ freq: 880, start: 0,    dur: 0.22, vol: 0.42, wave: "triangle" }],
+          switch: [
+            { freq: 740, start: 0,    dur: 0.11, vol: 0.36, wave: "sine" },
+            { freq: 988, start: 0.14, dur: 0.18, vol: 0.40, wave: "sine" }
+          ],
+          rest: [
+            { freq: 523.25, start: 0,    dur: 0.14, vol: 0.34, wave: "sine" },
+            { freq: 392.00, start: 0.15, dur: 0.24, vol: 0.32, wave: "sine" }
+          ],
+          done: [
+            { freq: 523.25, start: 0,    dur: 0.24, vol: 0.34, wave: "triangle" },
+            { freq: 659.25, start: 0.12, dur: 0.26, vol: 0.34, wave: "triangle" },
+            { freq: 783.99, start: 0.24, dur: 0.40, vol: 0.36, wave: "triangle" },
+            { freq: 1046.5, start: 0.36, dur: 0.50, vol: 0.32, wave: "sine" }
+          ],
+          test: [
+            { freq: 587.33, start: 0,    dur: 0.12, vol: 0.35, wave: "sine" },
+            { freq: 880.00, start: 0.13, dur: 0.22, vol: 0.38, wave: "triangle" }
+          ]
+        };
+
+        function encodeWavDataUri(notes) {
+          const sampleRate = 22050;
+          const totalDur = Math.max(...notes.map(n => n.start + n.dur)) + 0.04;
+          const numSamples = Math.ceil(totalDur * sampleRate);
+          const buffer = new ArrayBuffer(44 + numSamples * 2);
+          const view = new DataView(buffer);
+
+          const writeStr = (offset, str) => {
+            for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+          };
+
+          writeStr(0, "RIFF");
+          view.setUint32(4, 36 + numSamples * 2, true);
+          writeStr(8, "WAVE");
+          writeStr(12, "fmt ");
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, "data");
+          view.setUint32(40, numSamples * 2, true);
+
+          for (let i = 0; i < numSamples; i++) {
+            const t = i / sampleRate;
+            let sample = 0;
+            for (const n of notes) {
+              if (t >= n.start && t <= n.start + n.dur) {
+                const lt = t - n.start;
+                const progress = lt / n.dur;
+                const attack = Math.min(1, lt / 0.008);
+                const release = Math.pow(1 - progress, 1.7);
+                const env = attack * release;
+                const phase = 2 * Math.PI * n.freq * lt;
+                const sig = n.wave === "triangle"
+                  ? (2 / Math.PI) * Math.asin(Math.sin(phase))
+                  : Math.sin(phase);
+                sample += sig * n.vol * env;
+              }
+            }
+            const clamped = Math.max(-1, Math.min(1, sample));
+            view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
+          }
+
+          const bytes = new Uint8Array(buffer);
+          let binary = "";
+          const chunk = 8192;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+          }
+          return "data:audio/wav;base64," + btoa(binary);
+        }
+
+        function ensureWavCache() {
+          if (!wavCache) {
+            wavCache = {};
+            for (const [key, notes] of Object.entries(PATTERNS)) {
+              wavCache[key] = encodeWavDataUri(notes);
+            }
+          }
+          return wavCache;
+        }
+
+        function getCtx() {
+          if (ctx) return ctx;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          try {
+            ctx = new AudioCtx();
+          } catch {
+            ctx = null;
+          }
+          return ctx;
+        }
+
+        function unlock() {
+          ensureWavCache();
+          const c = getCtx();
+          if (!c) return Promise.resolve(false);
+          let resumePromise = Promise.resolve();
+          if (c.state === "suspended") {
+            try {
+              resumePromise = c.resume().catch(() => {});
+            } catch {
+              resumePromise = Promise.resolve();
+            }
+          }
+          try {
+            const silent = c.createBuffer(1, 1, c.sampleRate);
+            const src = c.createBufferSource();
+            src.buffer = silent;
+            src.connect(c.destination);
+            src.start(0);
+          } catch {
+            /* ignorer */
+          }
+          return resumePromise.then(() => c.state === "running");
+        }
+
+        function playWebAudio(name) {
+          const c = getCtx();
+          if (!c || c.state !== "running") return false;
+          const notes = PATTERNS[name];
+          if (!notes) return false;
+          try {
+            const now = c.currentTime + 0.01;
+            for (const n of notes) {
+              const osc = c.createOscillator();
+              const gain = c.createGain();
+              osc.type = n.wave || "sine";
+              osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+              const t0 = now + n.start;
+              const tAttack = t0 + 0.01;
+              const tEnd = t0 + n.dur;
+
+              gain.gain.setValueAtTime(0.0001, t0);
+              gain.gain.linearRampToValueAtTime(n.vol, tAttack);
+              gain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+              osc.connect(gain);
+              gain.connect(c.destination);
+              osc.start(t0);
+              osc.stop(tEnd + 0.02);
+            }
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        function playWav(name) {
+          try {
+            const cache = ensureWavCache();
+            const uri = cache[name];
+            if (!uri) return Promise.resolve(false);
+            const audio = new Audio(uri);
+            audio.volume = 0.9;
+            const p = audio.play();
+            if (p && typeof p.then === "function") {
+              return p.then(() => true).catch(() => false);
+            }
+            return Promise.resolve(true);
+          } catch {
+            return Promise.resolve(false);
+          }
+        }
+
+        function play(name, force = false) {
+          if (!force && !prefs.soundEnabled) return;
+          if (playWebAudio(name)) return;
+          playWav(name);
+        }
+
+        async function test() {
+          const webOk = await unlock();
+          if (webOk && playWebAudio("test")) {
+            return { ok: true, engine: "Web Audio" };
+          }
+          const wavOk = await playWav("test");
+          if (wavOk) {
+            return { ok: true, engine: "WAV-fallback" };
+          }
+          return { ok: false, engine: "blokeret" };
+        }
+
+        function speak(text, force = false) {
+          if (!force && !prefs.speechEnabled) return;
+          try {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "da-DK";
+            utter.rate = 1.02;
+            const voices = window.speechSynthesis.getVoices?.() || [];
+            const daVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("da"));
+            if (daVoice) utter.voice = daVoice;
+            window.speechSynthesis.speak(utter);
+          } catch {
+            /* manglende stemmeguide må aldrig bryde timeren */
+          }
+        }
+
+        return { unlock, play, test, speak };
+      })();
+
+      /* -------------------- State & Timeline -------------------- */
+      let prefs = loadPrefs();
+      let segments = [];
+      let totalWorkoutSec = 320;
+      let status = "idle"; // "idle" | "running" | "paused" | "done"
+      let segIndex = 0;
+      let segElapsed = 0;
+      let lastFrameTime = null;
+      let rafId = null;
+      let activeTab = "teknik";
+      let announced = new Set();
+      let lastSideShown = "";
+      let wakeLockObj = null;
+      let toastTimer = null;
+
+      /* -------------------- DOM refs -------------------- */
+      const el = {
+        toast: document.getElementById("toast"),
+        headerTotalBadge: document.getElementById("headerTotalBadge"),
+        streakBadge: document.getElementById("streakBadge"),
+        wakeBadge: document.getElementById("wakeBadge"),
+        testSoundBtn: document.getElementById("testSoundBtn"),
+        settingsBtn: document.getElementById("settingsBtn"),
+        settingsPanel: document.getElementById("settingsPanel"),
+        themeBtn: document.getElementById("themeBtn"),
+        toggleSoundBtn: document.getElementById("toggleSoundBtn"),
+        toggleSpeechBtn: document.getElementById("toggleSpeechBtn"),
+        overviewStepLabel: document.getElementById("overviewStepLabel"),
+        overviewTimeLabel: document.getElementById("overviewTimeLabel"),
+        segmentsTrack: document.getElementById("segmentsTrack"),
+        donePanel: document.getElementById("donePanel"),
+        doneSummary: document.getElementById("doneSummary"),
+        doneDurationBadge: document.getElementById("doneDurationBadge"),
+        doneStreakBadge: document.getElementById("doneStreakBadge"),
+        doneTotalRunsBadge: document.getElementById("doneTotalRunsBadge"),
+        restartDoneBtn: document.getElementById("restartDoneBtn"),
+        phasePill: document.getElementById("phasePill"),
+        exerciseTitle: document.getElementById("exerciseTitle"),
+        exerciseSub: document.getElementById("exerciseSub"),
+        indicatorRow: document.getElementById("indicatorRow"),
+        ringProgress: document.getElementById("ringProgress"),
+        halfwayMark: document.getElementById("halfwayMark"),
+        timeMain: document.getElementById("timeMain"),
+        timeLabel: document.getElementById("timeLabel"),
+        nextPreviewInline: document.getElementById("nextPreviewInline"),
+        tempoDot: document.getElementById("tempoDot"),
+        tempoText: document.getElementById("tempoText"),
+        tempoRep: document.getElementById("tempoRep"),
+        tempoFill: document.getElementById("tempoFill"),
+        tempoSubLeft: document.getElementById("tempoSubLeft"),
+        tempoSubRight: document.getElementById("tempoSubRight"),
+        prevBtn: document.getElementById("prevBtn"),
+        startPauseBtn: document.getElementById("startPauseBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        svgStage: document.getElementById("svgStage"),
+        tabBody: document.getElementById("tabBody"),
+        programBadge: document.getElementById("programBadge"),
+        exList: document.getElementById("exList")
+      };
+
+      const RING_R = 122;
+      const RING_CIRC = 2 * Math.PI * RING_R;
+      el.ringProgress.style.strokeDasharray = String(RING_CIRC);
+      el.ringProgress.style.strokeDashoffset = "0";
+
+      /* -------------------- Hjælpefunktioner -------------------- */
+      function formatTime(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      }
+
+      function showToast(msg, isWarn = false) {
+        el.toast.textContent = msg;
+        el.toast.className = "toast show" + (isWarn ? " warn" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.className = "toast";
+        }, 2500);
+      }
+
+      function buildSegments() {
+        const list = [];
+        if (prefs.prepSec > 0) {
+          list.push({ type: "prep", duration: prefs.prepSec, exIndex: 0 });
+        }
+        EXERCISES.forEach((ex, idx) => {
+          list.push({ type: "work", duration: ex.duration, exIndex: idx });
+          if (idx < EXERCISES.length - 1 && prefs.pauseSec > 0) {
+            list.push({ type: "rest", duration: prefs.pauseSec, exIndex: idx, nextExIndex: idx + 1 });
+          }
+        });
+        segments = list;
+        totalWorkoutSec = EXERCISES.reduce((sum, ex) => sum + ex.duration, 0) + (EXERCISES.length - 1) * prefs.pauseSec;
+      }
+
+      function getCompletedWorkoutElapsed() {
+        let elapsed = 0;
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          if (seg.type === "prep") continue;
+          if (i < segIndex) elapsed += seg.duration;
+          else if (i === segIndex) elapsed += Math.min(seg.duration, segElapsed);
+        }
+        return elapsed;
+      }
+
+      function exerciseHas30sSwitch(ex) {
+        if (ex.isLunge) return prefs.lungeMode === "30s";
+        return Boolean(ex.halfwaySwitch);
+      }
+
+      /* -------------------- Wake Lock -------------------- */
+      async function requestWakeLock() {
+        try {
+          if ("wakeLock" in navigator && status === "running") {
+            wakeLockObj = await navigator.wakeLock.request("screen");
+            el.wakeBadge.style.display = "inline-flex";
+            wakeLockObj.addEventListener("release", () => {
+              el.wakeBadge.style.display = "none";
+            });
+          }
+        } catch {
+          el.wakeBadge.style.display = "none";
+        }
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLockObj) {
+            await wakeLockObj.release();
+            wakeLockObj = null;
+          }
+        } catch {
+          /* ignorer */
+        }
+        el.wakeBadge.style.display = "none";
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && status === "running") {
+          requestWakeLock();
+        }
+      });
+
+      /* -------------------- Tema & Indstillinger UI -------------------- */
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", prefs.theme);
+        el.themeBtn.textContent = prefs.theme === "dark" ? "☀" : "☾";
+        el.themeBtn.title = prefs.theme === "dark" ? "Skift til lyst tema" : "Skift til mørkt tema";
+      }
+
+      function syncSettingsUI() {
+        document.querySelectorAll(".chip-group").forEach(group => {
+          const key = group.dataset.setting;
+          group.querySelectorAll(".chip").forEach(chip => {
+            const matches = String(prefs[key]) === chip.dataset.val;
+            chip.classList.toggle("selected", matches);
+          });
+        });
+
+        el.toggleSoundBtn.textContent = prefs.soundEnabled ? "Til" : "Fra";
+        el.toggleSoundBtn.classList.toggle("selected", prefs.soundEnabled);
+
+        el.toggleSpeechBtn.textContent = prefs.speechEnabled ? "Til" : "Fra";
+        el.toggleSpeechBtn.classList.toggle("selected", prefs.speechEnabled);
+
+        const totalStr = formatTime(totalWorkoutSec);
+        const pauseLabel = prefs.pauseSec > 0 ? `${prefs.pauseSec}s pause` : "ingen pause";
+        el.headerTotalBadge.textContent = `${totalStr} total • ${pauseLabel}`;
+        el.programBadge.textContent = prefs.pauseSec > 0
+          ? `${totalStr} total (5 × 60s + 4 × ${prefs.pauseSec}s pause)`
+          : `${totalStr} total (5 × 60s • ingen pause)`;
+      }
+
+      function updateStreakUI() {
+        const log = loadLog();
+        const streak = calcStreak(log.dates);
+        el.streakBadge.textContent = `Streak: ${streak} ${streak === 1 ? "dag" : "dage"}`;
+        return { streak, totalRuns: log.dates.length };
+      }
+
+      /* -------------------- Byg oversigtslinje & øvelsesliste -------------------- */
+      function renderSegmentsTrack() {
+        el.segmentsTrack.innerHTML = "";
+        segments.forEach((seg, idx) => {
+          if (seg.type === "prep") return;
+          const div = document.createElement("div");
+          div.className = "seg" + (seg.type === "rest" ? " rest" : "");
+          div.style.flexGrow = String(seg.duration);
+          div.dataset.segIdx = String(idx);
+          const fill = document.createElement("div");
+          fill.className = "seg-fill";
+          div.appendChild(fill);
+          el.segmentsTrack.appendChild(div);
+        });
+      }
+
+      function renderExerciseList() {
+        el.exList.innerHTML = "";
+        EXERCISES.forEach((ex, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ex-item";
+          btn.dataset.exIdx = String(idx);
+
+          const switchHint = exerciseHas30sSwitch(ex)
+            ? " • 30s/side"
+            : ex.isLunge
+              ? " • skift hver gent."
+              : ex.isYTW
+                ? " • Y → T → W"
+                : "";
+
+          const pauseHint = idx < EXERCISES.length - 1 && prefs.pauseSec > 0
+            ? ` + ${prefs.pauseSec}s`
+            : "";
+
+          btn.innerHTML = `
+            <span class="ex-item-left">
+              <span class="ex-num">${idx + 1}</span>
+              <span>
+                <span class="ex-name">${ex.name}</span>
+                <span class="ex-meta">${ex.short}${switchHint}</span>
+              </span>
+            </span>
+            <span class="ex-dur">1:00${pauseHint}</span>
+          `;
+          btn.addEventListener("click", () => jumpToExercise(idx));
+          el.exList.appendChild(btn);
+        });
+      }
+
+      /* -------------------- Tempo-udregner -------------------- */
+      function getTempoState(ex, elapsed) {
+        const clamped = Math.max(0, Math.min(ex.duration - 0.001, elapsed));
+        const repIdx = Math.floor(clamped / ex.repSec);
+        const totalReps = Math.round(ex.duration / ex.repSec);
+        const tInRep = clamped - repIdx * ex.repSec;
+
+        let acc = 0;
+        let activePhase = ex.phases[0];
+        let phaseElapsed = 0;
+        for (const p of ex.phases) {
+          if (tInRep < acc + p.sec) {
+            activePhase = p;
+            phaseElapsed = tInRep - acc;
+            break;
+          }
+          acc += p.sec;
+        }
+        const phaseProgress = Math.min(1, Math.max(0, phaseElapsed / activePhase.sec));
+        const phaseRem = Math.max(0, activePhase.sec - phaseElapsed);
+
+        let side = null;
+        if (exerciseHas30sSwitch(ex)) {
+          side = clamped < 30 ? "left" : "right";
+        } else if (ex.isLunge && prefs.lungeMode === "alt") {
+          side = repIdx % 2 === 0 ? "left" : "right";
+        }
+
+        let ytwLetter = null;
+        let ytwCycle = null;
+        if (ex.isYTW) {
+          ytwLetter = ["Y", "T", "W"][repIdx % 3];
+          ytwCycle = Math.floor(repIdx / 3) + 1;
+        }
+
+        return { repIdx, totalReps, activePhase, phaseProgress, phaseRem, side, ytwLetter, ytwCycle };
+      }
+
+      /* -------------------- Render -------------------- */
+      let renderedSvgKey = null;
+
+      function updateDetailCard(ex, ytwLetter) {
+        if (renderedSvgKey !== ex.svgKey) {
+          el.svgStage.innerHTML = SVGS[ex.svgKey];
+          renderedSvgKey = ex.svgKey;
+        }
+        if (ex.isYTW) {
+          const active = ytwLetter || "Y";
+          el.svgStage.querySelectorAll(".ytw-group").forEach(g => {
+            g.classList.toggle("active", g.dataset.letter === active);
+          });
+        }
+        const note = ex.id === "lunge"
+          ? `<small>Aktiv tilstand: ${prefs.lungeMode === "30s" ? "30 sek. pr. side" : "skift ben for hver gentagelse"}.</small>`
+          : ex.id === "ytw"
+            ? `<small>12 løft i alt: 4 runder × Y → T → W uden redskaber.</small>`
+            : "";
+        el.tabBody.innerHTML = ex.tabs[activeTab] + note;
+      }
+
+      function renderIndicatorRow(ex, tempo, segType) {
+        if (segType === "rest" || segType === "prep") {
+          el.indicatorRow.innerHTML = "";
+          lastSideShown = "";
+          return;
+        }
+
+        if (ex.isYTW) {
+          const letter = tempo.ytwLetter || "Y";
+          el.indicatorRow.innerHTML = `
+            <div class="ytw-pills" aria-label="Aktiv bogstavstilling">
+              <span class="ytw-pill ${letter === "Y" ? "active" : ""}">Y</span>
+              <span class="ytw-pill ${letter === "T" ? "active" : ""}">T</span>
+              <span class="ytw-pill ${letter === "W" ? "active" : ""}">W</span>
+            </div>
+          `;
+          lastSideShown = "";
+          return;
+        }
+
+        if (tempo.side) {
+          const label = tempo.side === "left" ? "Venstre side" : "Højre side";
+          const changed = lastSideShown && lastSideShown !== tempo.side;
+          lastSideShown = tempo.side;
+          el.indicatorRow.innerHTML = `<span class="side-badge ${tempo.side}${changed ? " pulse-once" : ""}">${label}</span>`;
+          return;
+        }
+
+        lastSideShown = "";
+        el.indicatorRow.innerHTML = "";
+      }
+
+      function render() {
+        const seg = segments[segIndex] || segments[segments.length - 1];
+        const isDone = status === "done";
+        const displayExIdx = seg.type === "rest" ? seg.nextExIndex : seg.exIndex;
+        const activeEx = EXERCISES[displayExIdx];
+
+        // Oversigt
+        const completedWork = isDone ? totalWorkoutSec : getCompletedWorkoutElapsed();
+        el.overviewTimeLabel.textContent = `${formatTime(completedWork)} / ${formatTime(totalWorkoutSec)}`;
+
+        el.segmentsTrack.querySelectorAll(".seg").forEach(node => {
+          const i = Number(node.dataset.segIdx);
+          const fill = node.firstElementChild;
+          if (isDone || i < segIndex) fill.style.width = "100%";
+          else if (i === segIndex) fill.style.width = `${Math.min(100, (segElapsed / segments[i].duration) * 100)}%`;
+          else fill.style.width = "0%";
+        });
+
+        // Øvelsesliste markering
+        el.exList.querySelectorAll(".ex-item").forEach(node => {
+          const idx = Number(node.dataset.exIdx);
+          node.classList.toggle("current", !isDone && idx === displayExIdx);
+          const finished = isDone || (seg.type === "rest" ? idx <= seg.exIndex : idx < displayExIdx);
+          node.classList.toggle("completed", finished);
+        });
+
+        // Afslutningspanel
+        el.donePanel.classList.toggle("show", isDone);
+
+        // Knaptekst
+        el.startPauseBtn.textContent =
+          status === "running" ? "Pause" :
+          status === "paused" ? "Fortsæt" :
+          status === "done" ? "Start igen" : "Start";
+
+        if (isDone) {
+          el.overviewStepLabel.textContent = "Fuldført • 5 af 5 øvelser";
+          el.phasePill.textContent = "Færdig";
+          el.phasePill.className = "phase-pill done";
+          el.exerciseTitle.textContent = "Dagens pas er gennemført";
+          el.exerciseSub.textContent = "Skånsom basisstyrke uden redskaber";
+          el.ringProgress.className = "ring-progress done";
+          el.ringProgress.style.strokeDashoffset = "0";
+          el.halfwayMark.style.display = "none";
+          el.timeMain.textContent = "0:00";
+          el.timeLabel.textContent = "Flot arbejde!";
+          el.nextPreviewInline.style.display = "none";
+          el.indicatorRow.innerHTML = "";
+          el.tempoDot.className = "tempo-dot up";
+          el.tempoText.textContent = "Pas afsluttet";
+          el.tempoRep.textContent = "5 / 5";
+          el.tempoFill.style.width = "100%";
+          el.tempoFill.className = "tempo-fill up";
+          el.tempoSubLeft.textContent = "Logget lokalt";
+          el.tempoSubRight.textContent = formatTime(totalWorkoutSec);
+          updateDetailCard(EXERCISES[EXERCISES.length - 1], null);
+          return;
+        }
+
+        const remaining = Math.max(0, seg.duration - segElapsed);
+        const progress = Math.min(1, Math.max(0, segElapsed / seg.duration));
+        el.ringProgress.style.strokeDashoffset = String(RING_CIRC * (1 - progress));
+
+        if (seg.type === "prep") {
+          el.overviewStepLabel.textContent = "Klargøring før øvelse 1";
+          el.phasePill.textContent = "Gør dig klar";
+          el.phasePill.className = "phase-pill prep";
+          el.exerciseTitle.textContent = EXERCISES[0].name;
+          el.exerciseSub.textContent = "Læg dig på plads – timeren starter om få sekunder";
+          el.ringProgress.className = "ring-progress prep";
+          el.halfwayMark.style.display = "none";
+          el.timeMain.textContent = String(Math.ceil(remaining));
+          el.timeLabel.textContent = status === "paused" ? "Sat på pause" : "Nedtælling";
+          el.nextPreviewInline.style.display = "none";
+          renderIndicatorRow(activeEx, {}, "prep");
+          el.tempoDot.className = "tempo-dot down";
+          el.tempoText.textContent = "Kom i startposition";
+          el.tempoRep.textContent = "Øv. 1 / 5";
+          el.tempoFill.style.width = `${progress * 100}%`;
+          el.tempoFill.className = "tempo-fill down";
+          el.tempoSubLeft.textContent = "Ingen hastværk";
+          el.tempoSubRight.textContent = `${prefs.prepSec}s forberedelse`;
+          updateDetailCard(EXERCISES[0], "Y");
+          return;
+        }
+
+        if (seg.type === "rest") {
+          const nextEx = EXERCISES[seg.nextExIndex];
+          el.overviewStepLabel.textContent = `Pause • derefter øvelse ${seg.nextExIndex + 1} af 5`;
+          el.phasePill.textContent = "Pause • skift øvelse";
+          el.phasePill.className = "phase-pill rest";
+          el.exerciseTitle.textContent = `Næste: ${nextEx.name}`;
+          el.exerciseSub.textContent = nextEx.short;
+          el.ringProgress.className = "ring-progress rest";
+          el.halfwayMark.style.display = "none";
+          el.timeMain.textContent = String(Math.ceil(remaining));
+          el.timeLabel.textContent = status === "paused" ? "Pause (afbrudt)" : "Klargøringspause";
+          el.nextPreviewInline.style.display = "flex";
+          el.nextPreviewInline.textContent = `Gør klar til ${nextEx.name}`;
+          renderIndicatorRow(nextEx, {}, "rest");
+          el.tempoDot.className = "tempo-dot hold";
+          el.tempoText.textContent = "Skift position & tag en rolig vejrtrækning";
+          el.tempoRep.textContent = `${prefs.pauseSec}s pause`;
+          el.tempoFill.style.width = `${progress * 100}%`;
+          el.tempoFill.className = "tempo-fill hold";
+          el.tempoSubLeft.textContent = "Næste øvelse starter automatisk";
+          el.tempoSubRight.textContent = `${Math.ceil(remaining)}s tilbage`;
+          updateDetailCard(nextEx, "Y");
+          return;
+        }
+
+        // Work segment
+        const tempo = getTempoState(activeEx, segElapsed);
+        el.overviewStepLabel.textContent = `Øvelse ${seg.exIndex + 1} af 5 • ${activeEx.name}`;
+        el.phasePill.textContent = `Øvelse ${seg.exIndex + 1} af 5`;
+        el.phasePill.className = "phase-pill";
+        el.exerciseTitle.textContent = activeEx.name;
+        el.exerciseSub.textContent = activeEx.isLunge
+          ? `${activeEx.short} • ${prefs.lungeMode === "30s" ? "30 sek. pr. side" : "skift hver gentagelse"}`
+          : activeEx.isYTW
+            ? `${activeEx.short} • skift Y → T → W`
+            : `${activeEx.short}${exerciseHas30sSwitch(activeEx) ? " • 30 sek. pr. side" : ""}`;
+
+        el.ringProgress.className = "ring-progress";
+        el.halfwayMark.style.display = exerciseHas30sSwitch(activeEx) ? "block" : "none";
+        el.timeMain.textContent = formatTime(remaining);
+        el.timeLabel.textContent = status === "idle"
+          ? "Klar • tryk Start"
+          : status === "paused"
+            ? "Sat på pause"
+            : exerciseHas30sSwitch(activeEx) && segElapsed < 30
+              ? `Skift side om ${Math.ceil(30 - segElapsed)}s`
+              : `${activeEx.duration - Math.floor(segElapsed)}s tilbage`;
+        el.nextPreviewInline.style.display = "none";
+
+        renderIndicatorRow(activeEx, tempo, "work");
+
+        // Tempo box
+        if (status === "idle") {
+          el.tempoDot.className = "tempo-dot up";
+          el.tempoText.textContent = `Tempo: ${activeEx.tempoSummary}`;
+          el.tempoFill.style.width = "0%";
+          el.tempoFill.className = "tempo-fill up";
+          el.tempoSubLeft.textContent = "Tryk Start for live pacer";
+        } else {
+          const phaseText = activeEx.isYTW
+            ? `${tempo.ytwLetter}: ${tempo.activePhase.label}`
+            : tempo.activePhase.label;
+          el.tempoDot.className = `tempo-dot ${tempo.activePhase.kind}`;
+          el.tempoText.textContent = phaseText;
+          el.tempoFill.style.width = `${tempo.phaseProgress * 100}%`;
+          el.tempoFill.className = `tempo-fill ${tempo.activePhase.kind}`;
+          el.tempoSubLeft.textContent = activeEx.tempoSummary;
+        }
+
+        if (activeEx.isYTW) {
+          el.tempoRep.textContent = `Runde ${tempo.ytwCycle} / 4 • ${tempo.ytwLetter}`;
+        } else if (activeEx.isIsometric) {
+          const sideRep = Math.floor((segElapsed % 30) / activeEx.repSec) + 1;
+          el.tempoRep.textContent = `Vejrtrækning ${Math.min(6, sideRep)} / 6`;
+        } else if (exerciseHas30sSwitch(activeEx)) {
+          const sideRep = Math.floor((segElapsed % 30) / activeEx.repSec) + 1;
+          const perSide = Math.round(30 / activeEx.repSec);
+          const sideWord = tempo.side === "left" ? "venstre" : "højre";
+          el.tempoRep.textContent = `Gent. ${Math.min(perSide, sideRep)} / ${perSide} (${sideWord})`;
+        } else {
+          el.tempoRep.textContent = `Gent. ${Math.min(tempo.totalReps, tempo.repIdx + 1)} / ${tempo.totalReps}`;
+        }
+        el.tempoSubRight.textContent = status === "idle"
+          ? `${activeEx.repSec}s / gentagelse`
+          : `${tempo.phaseRem.toFixed(1)}s i fase`;
+
+        updateDetailCard(activeEx, activeEx.isYTW ? tempo.ytwLetter : null);
+      }
+
+      /* -------------------- Lyd- og tale-cues under kørsel -------------------- */
+      function fireCueOnce(key, fn) {
+        if (announced.has(key)) return;
+        announced.add(key);
+        fn();
+      }
+
+      function processCues(prevElapsed, newElapsed) {
+        const seg = segments[segIndex];
+        if (!seg) return;
+        const remPrev = seg.duration - prevElapsed;
+        const remNew = seg.duration - newElapsed;
+
+        // 3-2-1 nedtælling i slutningen af alle segmenter
+        [3, 2, 1].forEach(mark => {
+          if (remPrev > mark && remNew <= mark && seg.duration >= mark) {
+            fireCueOnce(`cd-${segIndex}-${mark}`, () => SoundEngine.play("tick"));
+          }
+        });
+
+        if (seg.type === "work") {
+          const ex = EXERCISES[seg.exIndex];
+
+          // Side-skift ved 30 sek.
+          if (exerciseHas30sSwitch(ex) && prevElapsed < 30 && newElapsed >= 30) {
+            fireCueOnce(`sw-${segIndex}`, () => {
+              SoundEngine.play("switch");
+              SoundEngine.speak("Skift side");
+            });
+          }
+
+          // Y-T-W bogstavskift hvert 5. sekund
+          if (ex.isYTW) {
+            const prevStep = Math.floor(prevElapsed / ex.repSec);
+            const newStep = Math.floor(Math.min(ex.duration - 0.01, newElapsed) / ex.repSec);
+            if (newStep > prevStep && newStep < 12) {
+              const letter = ["Y", "T", "W"][newStep % 3];
+              fireCueOnce(`ytw-${segIndex}-${newStep}`, () => {
+                SoundEngine.speak(letter);
+              });
+            }
+          }
+        }
+      }
+
+      function announceSegmentStart() {
+        announced.clear();
+        const seg = segments[segIndex];
+        if (!seg) return;
+        if (seg.type === "prep") {
+          SoundEngine.speak(`Gør dig klar til ${EXERCISES[0].name}`);
+          return;
+        }
+        if (seg.type === "rest") {
+          SoundEngine.play("rest");
+          const nextEx = EXERCISES[seg.nextExIndex];
+          SoundEngine.speak(`Pause. Næste øvelse er ${nextEx.name}`);
+          return;
+        }
+        SoundEngine.play("go");
+        const ex = EXERCISES[seg.exIndex];
+        if (ex.isYTW) SoundEngine.speak(`${ex.name}. Start med Y`);
+        else if (exerciseHas30sSwitch(ex)) SoundEngine.speak(`${ex.name}. Start på venstre side`);
+        else SoundEngine.speak(ex.name);
+      }
+
+      /* -------------------- Timer loop -------------------- */
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastFrameTime = null;
+      }
+
+      function finishWorkout() {
+        stopLoop();
+        status = "done";
+        releaseWakeLock();
+        SoundEngine.play("done");
+        SoundEngine.speak("Godt klaret. Dagens fem minutter er færdige.");
+        saveLogDate();
+        const stats = updateStreakUI();
+        el.doneDurationBadge.textContent = formatTime(totalWorkoutSec);
+        el.doneStreakBadge.textContent = `Streak: ${stats.streak} ${stats.streak === 1 ? "dag" : "dage"}`;
+        el.doneTotalRunsBadge.textContent = `${stats.totalRuns} ${stats.totalRuns === 1 ? "pas" : "pas"} i alt`;
+        el.doneSummary.textContent = `Alle 5 øvelser gennemført med ${prefs.pauseSec}s skiftepause.`;
+        render();
+      }
+
+      function tick(now) {
+        if (status !== "running") return;
+        if (lastFrameTime === null) lastFrameTime = now;
+        const dt = Math.min(0.25, Math.max(0, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        const prevElapsed = segElapsed;
+        segElapsed += dt;
+        processCues(prevElapsed, segElapsed);
+
+        const seg = segments[segIndex];
+        if (segElapsed >= seg.duration) {
+          const overflow = segElapsed - seg.duration;
+          if (segIndex + 1 >= segments.length) {
+            segElapsed = seg.duration;
+            finishWorkout();
+            return;
+          }
+          segIndex += 1;
+          segElapsed = Math.min(overflow, 0.05);
+          announceSegmentStart();
+        }
+
+        render();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      /* -------------------- Brugerhandlinger -------------------- */
+      function startOrPause() {
+        SoundEngine.unlock();
+        if (status === "running") {
+          status = "paused";
+          stopLoop();
+          releaseWakeLock();
+          render();
+          return;
+        }
+        if (status === "done") {
+          resetTimer();
+        }
+        const startingFresh = status === "idle";
+        status = "running";
+        if (startingFresh) announceSegmentStart();
+        lastFrameTime = performance.now();
+        requestWakeLock();
+        render();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function resetTimer() {
+        stopLoop();
+        releaseWakeLock();
+        status = "idle";
+        segIndex = 0;
+        segElapsed = 0;
+        announced.clear();
+        lastSideShown = "";
+        render();
+      }
+
+      function jumpToExercise(exIdx) {
+        SoundEngine.unlock();
+        const clampedIdx = Math.max(0, Math.min(EXERCISES.length - 1, exIdx));
+        const targetSegIdx = segments.findIndex(s => s.type === "work" && s.exIndex === clampedIdx);
+        if (targetSegIdx < 0) return;
+        segIndex = targetSegIdx;
+        segElapsed = 0;
+        announced.clear();
+        lastSideShown = "";
+        if (status === "done") status = "paused";
+        if (status === "running") {
+          lastFrameTime = performance.now();
+          announceSegmentStart();
+        }
+        render();
+      }
+
+      function stepExercise(delta) {
+        const seg = segments[segIndex];
+        const curEx = seg.type === "rest" ? seg.nextExIndex : seg.exIndex;
+        const target = Math.max(0, Math.min(EXERCISES.length - 1, curEx + delta));
+        jumpToExercise(target);
+      }
+
+      function updatePref(key, value) {
+        prefs[key] = value;
+        safeWriteJSON(PREFS_KEY, prefs);
+
+        const prevSeg = segments[segIndex];
+        const curExIdx = prevSeg ? (prevSeg.type === "rest" ? prevSeg.nextExIndex : prevSeg.exIndex) : 0;
+
+        buildSegments();
+        renderSegmentsTrack();
+        renderExerciseList();
+        syncSettingsUI();
+
+        if (status === "idle") {
+          segIndex = 0;
+          segElapsed = 0;
+        } else if (status !== "done") {
+          const found = segments.findIndex(s => s.type === "work" && s.exIndex === curExIdx);
+          if (found >= 0) {
+            segIndex = found;
+            segElapsed = Math.min(segElapsed, segments[segIndex].duration - 0.1);
+          }
+        }
+        render();
+      }
+
+      /* -------------------- Event listeners -------------------- */
+      el.startPauseBtn.addEventListener("click", startOrPause);
+      el.resetBtn.addEventListener("click", resetTimer);
+      el.prevBtn.addEventListener("click", () => stepExercise(-1));
+      el.nextBtn.addEventListener("click", () => stepExercise(1));
+      el.restartDoneBtn.addEventListener("click", () => {
+        resetTimer();
+        startOrPause();
+      });
+
+      el.testSoundBtn.addEventListener("click", async () => {
+        const res = await SoundEngine.test();
+        if (res.ok) {
+          showToast(`Lyd OK (${res.engine})`);
+          if (prefs.speechEnabled) SoundEngine.speak("Lyden virker", true);
+        } else {
+          showToast("Browser blokerede lyd – tjek lydløs-knap/volumen", true);
+        }
+      });
+
+      el.settingsBtn.addEventListener("click", () => {
+        const open = el.settingsPanel.classList.toggle("open");
+        el.settingsBtn.setAttribute("aria-expanded", String(open));
+        el.settingsBtn.classList.toggle("active-toggle", open);
+      });
+
+      el.themeBtn.addEventListener("click", () => {
+        prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+        safeWriteJSON(PREFS_KEY, prefs);
+        applyTheme();
+      });
+
+      document.querySelectorAll(".chip-group").forEach(group => {
+        const key = group.dataset.setting;
+        group.addEventListener("click", e => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const rawVal = chip.dataset.val;
+          const value = key === "lungeMode" ? rawVal : Number(rawVal);
+          updatePref(key, value);
+        });
+      });
+
+      el.toggleSoundBtn.addEventListener("click", () => {
+        updatePref("soundEnabled", !prefs.soundEnabled);
+        if (prefs.soundEnabled) SoundEngine.test();
+      });
+
+      el.toggleSpeechBtn.addEventListener("click", () => {
+        updatePref("speechEnabled", !prefs.speechEnabled);
+        if (prefs.speechEnabled) {
+          SoundEngine.unlock();
+          SoundEngine.speak("Dansk stemmeguide slået til", true);
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            const act = b === btn;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-selected", String(act));
+          });
+          render();
+        });
+      });
+
+      document.addEventListener("keydown", e => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          startOrPause();
+        } else if (e.key === "r" || e.key === "R") {
+          resetTimer();
+        } else if (e.key === "ArrowRight") {
+          stepExercise(1);
+        } else if (e.key === "ArrowLeft") {
+          stepExercise(-1);
+        }
+      });
+
+      /* -------------------- Init -------------------- */
+      applyTheme();
+      buildSegments();
+      renderSegmentsTrack();
+      renderExerciseList();
+      syncSettingsUI();
+      updateStreakUI();
+      render();
+    })();
+  </script>
+</body>
+</html>
