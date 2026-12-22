@@ -540,17 +540,40 @@
     }
 
     .tempo-track {
+      display: flex;
+      gap: 2px;
+      height: 30px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tempo-seg {
       position: relative;
-      height: 10px;
-      border-radius: 999px;
+      flex: 1 1 0;
+      min-width: 0;
+      display: grid;
+      place-items: center;
       background: var(--ring-track);
       overflow: hidden;
     }
 
+    .tempo-seg-label {
+      position: relative;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tempo-seg.active .tempo-seg-label {
+      font-weight: 800;
+    }
+
     .tempo-fill {
-      height: 100%;
+      position: absolute;
+      inset: 0 auto 0 0;
       width: 0%;
-      border-radius: 999px;
+      opacity: 0.5;
       background: var(--accent);
     }
 
@@ -1006,9 +1029,7 @@
           </span>
           <span id="tempoRep" class="tempo-rep">Gent. 1 / 6 (venstre)</span>
         </div>
-        <div class="tempo-track">
-          <div id="tempoFill" class="tempo-fill"></div>
-        </div>
+        <div id="tempoTrack" class="tempo-track"></div>
         <div class="tempo-cue-sec">
           <span id="tempoSubLeft">Tryk Start for live pacer</span>
           <span id="tempoSubRight">5 sek. / gentagelse</span>
@@ -1138,9 +1159,9 @@
           tempoSummary: "1s op • 2s hold • 2s ned",
           repSec: 5,
           phases: [
-            { label: "Pres hoften op", sec: 1, kind: "up" },
-            { label: "Hold & klem balde", sec: 2, kind: "hold" },
-            { label: "Sænk langsomt ned", sec: 2, kind: "down" }
+            { label: "Pres hoften op", short: "Pres", sec: 1, kind: "up" },
+            { label: "Hold & klem balde", short: "Hold", sec: 2, kind: "hold" },
+            { label: "Sænk langsomt ned", short: "Sænk", sec: 2, kind: "down" }
           ],
           tabs: {
             teknik: "Læg dig på ryggen med det ene ben bøjet og foden solidt i gulvet, og stræk det andet ben skråt op. Pres gennem hælen, løft hoften til en lige linje fra knæ til skulder uden at svaje i lænden, og sænk kontrolleret.",
@@ -1159,8 +1180,8 @@
           tempoSummary: "Rolig vejrtrækning • neutral linje",
           repSec: 5,
           phases: [
-            { label: "Rolig indånding – hold hoften høj", sec: 2.5, kind: "hold" },
-            { label: "Ånd ud – spænd mave & sidebalde", sec: 2.5, kind: "up" }
+            { label: "Rolig indånding – hold hoften høj", short: "Ånd ind", sec: 2.5, kind: "hold" },
+            { label: "Ånd ud – spænd mave & sidebalde", short: "Ånd ud", sec: 2.5, kind: "up" }
           ],
           tabs: {
             teknik: "Placér albuen direkte under skulderen og hold kroppen i én lige linje både set forfra og ovenfra. Undgå at hoften falder ned eller roterer fremad. Skift side efter 30 sekunder.",
@@ -1179,8 +1200,8 @@
           tempoSummary: "Skift Y → T → W • 3s løft/hold • 2s ned",
           repSec: 5,
           phases: [
-            { label: "Løft & klem skulderblade", sec: 3, kind: "hold" },
-            { label: "Sænk roligt mod gulvet", sec: 2, kind: "down" }
+            { label: "Løft & klem skulderblade", short: "Løft & hold", sec: 3, kind: "hold" },
+            { label: "Sænk roligt mod gulvet", short: "Sænk", sec: 2, kind: "down" }
           ],
           tabs: {
             teknik: "Lig på maven med panden hvilende let mod gulvet/håndklæde og nakken lang. Skift mellem Y (armene skråt frem med tommelfingre op), T (lige ud til siden) og W (albuerne trukket ned mod ribbenene). Klem skulderbladene blidt sammen i 3 sekunder uden at løfte lænden.",
@@ -1198,9 +1219,9 @@
           tempoSummary: "3s ned • 1s bund • 2s op",
           repSec: 6,
           phases: [
-            { label: "Sænk langsomt ned", sec: 3, kind: "down" },
-            { label: "Kort pause i bunden", sec: 1, kind: "hold" },
-            { label: "Pres kontant op", sec: 2, kind: "up" }
+            { label: "Sænk langsomt ned", short: "Sænk", sec: 3, kind: "down" },
+            { label: "Kort pause i bunden", short: "Hold", sec: 1, kind: "hold" },
+            { label: "Pres kontant op", short: "Pres", sec: 2, kind: "up" }
           ],
           tabs: {
             teknik: "Spænd balder og mave så hoften hverken hænger eller stritter. Lad albuerne pege ca. 45° skråt bagud, og brug fulde 3 sekunder på vejen ned. Stop med brystet lige over gulvet før du presser op.",
@@ -1219,9 +1240,9 @@
           tempoSummary: "3s ned • 1s stræk • 2s op",
           repSec: 6,
           phases: [
-            { label: "Sæt dig ud i hoften", sec: 3, kind: "down" },
-            { label: "Hold & mærk stræk i inderlår", sec: 1, kind: "hold" },
-            { label: "Skub tilbage til midten", sec: 2, kind: "up" }
+            { label: "Sæt dig ud i hoften", short: "Ned", sec: 3, kind: "down" },
+            { label: "Hold & mærk stræk i inderlår", short: "Hold", sec: 1, kind: "hold" },
+            { label: "Skub tilbage til midten", short: "Op", sec: 2, kind: "up" }
           ],
           tabs: {
             teknik: "Træd bredt ud til siden med begge fødder pegende fremad. Skyd hoften bagud over det bøjede ben, mens knæet sporer over midten af foden, og hold det modsatte ben helt strakt med foden i gulvet.",
@@ -1576,7 +1597,7 @@
         tempoDot: document.getElementById("tempoDot"),
         tempoText: document.getElementById("tempoText"),
         tempoRep: document.getElementById("tempoRep"),
-        tempoFill: document.getElementById("tempoFill"),
+        tempoTrack: document.getElementById("tempoTrack"),
         tempoSubLeft: document.getElementById("tempoSubLeft"),
         tempoSubRight: document.getElementById("tempoSubRight"),
         prevBtn: document.getElementById("prevBtn"),
@@ -1772,17 +1793,13 @@
 
         let acc = 0;
         let activePhase = ex.phases[0];
-        let phaseElapsed = 0;
         for (const p of ex.phases) {
           if (tInRep < acc + p.sec) {
             activePhase = p;
-            phaseElapsed = tInRep - acc;
             break;
           }
           acc += p.sec;
         }
-        const phaseProgress = Math.min(1, Math.max(0, phaseElapsed / activePhase.sec));
-        const phaseRem = Math.max(0, activePhase.sec - phaseElapsed);
 
         let side = null;
         if (exerciseHas30sSwitch(ex)) {
@@ -1798,7 +1815,7 @@
           ytwCycle = Math.floor(repIdx / 3) + 1;
         }
 
-        return { repIdx, totalReps, activePhase, phaseProgress, phaseRem, side, ytwLetter, ytwCycle };
+        return { repIdx, totalReps, tInRep, activePhase, side, ytwLetter, ytwCycle };
       }
 
       /* -------------------- Render -------------------- */
@@ -1821,6 +1838,29 @@
             ? `<small>12 løft i alt: 4 runder × Y → T → W uden redskaber.</small>`
             : "";
         el.tabBody.innerHTML = ex.tabs[activeTab] + note;
+      }
+
+      let renderedTempoKey = null;
+
+      function renderTempoTrack(phases, elapsed) {
+        const key = JSON.stringify(phases);
+        if (renderedTempoKey !== key) {
+          el.tempoTrack.innerHTML = phases.map(p => `
+            <div class="tempo-seg" style="flex-grow:${p.sec}">
+              <div class="tempo-fill ${p.kind}"></div>
+              <span class="tempo-seg-label">${p.short || ""}</span>
+            </div>
+          `).join("");
+          renderedTempoKey = key;
+        }
+        let start = 0;
+        phases.forEach((p, idx) => {
+          const node = el.tempoTrack.children[idx];
+          const ratio = Math.min(1, Math.max(0, (elapsed - start) / p.sec));
+          node.firstElementChild.style.width = `${ratio * 100}%`;
+          node.classList.toggle("active", elapsed > 0 && elapsed >= start && elapsed < start + p.sec);
+          start += p.sec;
+        });
       }
 
       function renderIndicatorRow(ex, tempo, segType) {
@@ -1906,8 +1946,7 @@
           el.tempoDot.className = "tempo-dot up";
           el.tempoText.textContent = "Pas afsluttet";
           el.tempoRep.textContent = "5 / 5";
-          el.tempoFill.style.width = "100%";
-          el.tempoFill.className = "tempo-fill up";
+          renderTempoTrack([{ sec: 1, kind: "up" }], 1);
           el.tempoSubLeft.textContent = "Logget lokalt";
           el.tempoSubRight.textContent = formatTime(totalWorkoutSec);
           updateDetailCard(EXERCISES[EXERCISES.length - 1], null);
@@ -1933,8 +1972,7 @@
           el.tempoDot.className = "tempo-dot down";
           el.tempoText.textContent = "Kom i startposition";
           el.tempoRep.textContent = "Øv. 1 / 5";
-          el.tempoFill.style.width = `${progress * 100}%`;
-          el.tempoFill.className = "tempo-fill down";
+          renderTempoTrack([{ sec: 1, kind: "down" }], progress);
           el.tempoSubLeft.textContent = "Ingen hastværk";
           el.tempoSubRight.textContent = `${prefs.prepSec}s forberedelse`;
           updateDetailCard(EXERCISES[0], "Y");
@@ -1958,8 +1996,7 @@
           el.tempoDot.className = "tempo-dot hold";
           el.tempoText.textContent = "Skift position & tag en rolig vejrtrækning";
           el.tempoRep.textContent = `${prefs.pauseSec}s pause`;
-          el.tempoFill.style.width = `${progress * 100}%`;
-          el.tempoFill.className = "tempo-fill hold";
+          renderTempoTrack([{ sec: 1, kind: "hold" }], progress);
           el.tempoSubLeft.textContent = "Næste øvelse starter automatisk";
           el.tempoSubRight.textContent = `${Math.ceil(remaining)}s tilbage`;
           updateDetailCard(nextEx, "Y");
@@ -1996,8 +2033,7 @@
         if (status === "idle") {
           el.tempoDot.className = "tempo-dot up";
           el.tempoText.textContent = `Tempo: ${activeEx.tempoSummary}`;
-          el.tempoFill.style.width = "0%";
-          el.tempoFill.className = "tempo-fill up";
+          renderTempoTrack(activeEx.phases, 0);
           el.tempoSubLeft.textContent = "Tryk Start for live pacer";
         } else {
           const phaseText = activeEx.isYTW
@@ -2005,8 +2041,7 @@
             : tempo.activePhase.label;
           el.tempoDot.className = `tempo-dot ${tempo.activePhase.kind}`;
           el.tempoText.textContent = phaseText;
-          el.tempoFill.style.width = `${tempo.phaseProgress * 100}%`;
-          el.tempoFill.className = `tempo-fill ${tempo.activePhase.kind}`;
+          renderTempoTrack(activeEx.phases, tempo.tInRep);
           el.tempoSubLeft.textContent = activeEx.tempoSummary;
         }
 
@@ -2025,7 +2060,7 @@
         }
         el.tempoSubRight.textContent = status === "idle"
           ? `${activeEx.repSec}s / gentagelse`
-          : `${tempo.phaseRem.toFixed(1)}s i fase`;
+          : `${Math.ceil(activeEx.repSec - tempo.tInRep)}s til næste`;
 
         updateDetailCard(activeEx, activeEx.isYTW ? tempo.ytwLetter : null);
       }
